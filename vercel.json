@@ -3,6 +3,10 @@
     {
       "source": "/",
       "destination": "/src/index.html"
+    },
+    {
+      "source": "/images/:path*",
+      "destination": "/images/:path*"
     }
   ]
 }
