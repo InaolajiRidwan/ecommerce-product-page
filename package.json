@@ -6,7 +6,7 @@
   "author": "",
   "type": "commonjs",
   "scripts": {
-    "build": "mkdir -p dist && cp -R src/. dist/ && cp -R images dist/images && npx @tailwindcss/cli -i ./src/input.css -o ./dist/output.css --minify"
+    "build": "mkdir -p dist && cp -R src/. dist/ && cp -R images dist/images && ./node_modules/.bin/tailwindcss -i ./src/input.css -o ./dist/output.css --minify"
   },
   "dependencies": {
     "@tailwindcss/cli": "^4.3.5",
