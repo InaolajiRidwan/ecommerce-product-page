@@ -5,7 +5,8 @@
   "license": "ISC",
   "type": "commonjs",
   "scripts": {
-    "start": "npx @tailwindcss/cli -i ./src/input.css -o ./src/output.css --watch"
+    "start": "npx @tailwindcss/cli -i ./src/input.css -o ./src/output.css --watch",
+    "build": "mkdir -p dist && cp -R src/. dist/ && cp -R images dist/images && npx @tailwindcss/cli -i ./src/input.css -o ./dist/output.css --minify"
   },
   "dependencies": {
     "@tailwindcss/cli": "^4.3.5",
