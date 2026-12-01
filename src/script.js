@@ -18,7 +18,6 @@ const increase = document.querySelector("#increase");
 const decrease = document.querySelector("#decrease");
 
 const bodyOverlay = document.querySelector("#body-overlay");
-const deskTopPop = document.querySelector("#desktop-popup");
 const popupImage = document.querySelector("#popup-image");
 const closePopup = document.querySelector("#close-popup");
 const popupThumbnails = document.querySelectorAll(".popup-thumbnail");
@@ -33,15 +32,41 @@ const images = [
 ];
 
 let currentImage = 0;
-
 let quantity = 0;
 let cartQuantity = 0;
+
+const cartBadges = [];
+
+cartButtons.forEach((button) => {
+  button.classList.add("relative");
+
+  const badge = document.createElement("span");
+
+  badge.className =
+    "hidden absolute -top-2 -right-2 bg-orange-500 text-white text-xs font-bold px-1.5 rounded-full";
+
+  badge.textContent = "0";
+
+  button.appendChild(badge);
+  cartBadges.push(badge);
+});
+
+function updateCartBadge() {
+  cartBadges.forEach((badge) => {
+    badge.textContent = cartQuantity;
+    badge.classList.toggle("hidden", cartQuantity === 0);
+  });
+}
 
 function toggleMenu(isOpen) {
   mobileToggle.classList.toggle("hidden", isOpen);
   mobileOverlay.classList.toggle("hidden", !isOpen);
   mobileMenu.classList.toggle("-translate-x-full", !isOpen);
+  mobileMenu.classList.toggle("invisible", !isOpen);
+  mobileMenu.toggleAttribute("inert", !isOpen);
+  mobileToggle.setAttribute("aria-expanded", isOpen);
 }
+
 mobileToggle.addEventListener("click", () => {
   toggleMenu(true);
   cart.classList.add("hidden");
@@ -50,6 +75,10 @@ mobileToggle.addEventListener("click", () => {
 menuClose.addEventListener("click", () => {
   toggleMenu(false);
   cart.classList.add("hidden");
+});
+
+mobileOverlay.addEventListener("click", () => {
+  toggleMenu(false);
 });
 
 links.forEach((link) => {
@@ -64,6 +93,7 @@ allDesktopLink.forEach((link) => {
     allDesktopLink.forEach((item) => {
       item.classList.remove("border-b-2", "border-orange-500", "pb-10.5");
     });
+
     link.classList.add("border-b-2", "border-orange-500", "pb-10.5");
   });
 });
@@ -77,39 +107,32 @@ thumbnail.forEach((thumb) => {
     thumb.classList.add("border-2", "border-orange-500", "opacity-50");
 
     mainImage.src = thumb.dataset.image;
+    currentImage = images.indexOf(thumb.dataset.image);
+    console.log(currentImage);
   });
 });
 
 cartButtons.forEach((button) => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", (e) => {
+    e.stopPropagation();
     cart.classList.toggle("hidden");
+    toggleMenu(false);
   });
 });
 
 increase.addEventListener("click", () => {
   quantity++;
   quantityEl.textContent = quantity;
-  cartQuantity = quantity;
-  renderCart();
 });
 
 decrease.addEventListener("click", () => {
-  if (quantity > 0) {
-    quantity--;
-  }
-
-  cartQuantity = quantity;
-
+  quantity = Math.max(0, quantity - 1);
   quantityEl.textContent = quantity;
-  renderCart();
-
-  if (quantity === 0) {
-    cart.classList.add("hidden");
-    return;
-  }
 });
 
 function renderCart() {
+  updateCartBadge();
+
   if (cartQuantity === 0) {
     cartContent.innerHTML = `
       <p class="text-gray-500 text-center py-8">
@@ -155,6 +178,11 @@ function renderCart() {
 addToCartBtn.addEventListener("click", () => {
   if (quantity === 0) return;
 
+  cartQuantity += quantity;
+  quantity = 0;
+  quantityEl.textContent = quantity;
+
+  renderCart();
   cart.classList.remove("hidden");
 });
 
@@ -164,30 +192,61 @@ cartContent.addEventListener("click", (e) => {
   if (!deleteButton) return;
 
   cartQuantity = 0;
-
   renderCart();
 });
+
+function updatePopupThumbnails() {
+  popupThumbnails.forEach((thumb) => {
+    thumb.classList.remove("border-2", "border-orange-500", "opacity-50");
+
+    if (thumb.dataset.image === images[currentImage]) {
+      thumb.classList.add("border-2", "border-orange-500", "opacity-50");
+    }
+  });
+}
 
 mainImage.addEventListener("click", () => {
   if (window.innerWidth < 768) return;
 
+  currentImage = images.indexOf(mainImage.getAttribute("src"));
+
   if (currentImage === -1) currentImage = 0;
+
+  popupImage.src = images[currentImage];
+
+  updatePopupThumbnails();
 
   bodyOverlay.classList.remove("hidden");
   bodyOverlay.classList.add("flex");
-
-  popupImage.src = mainImage.src;
 });
 
 nextImage.addEventListener("click", () => {
   currentImage = (currentImage + 1) % images.length;
+
   popupImage.src = images[currentImage];
+  mainImage.src = images[currentImage];
+
+  updatePopupThumbnails();
 });
 
 prevImage.addEventListener("click", () => {
   currentImage = (currentImage - 1 + images.length) % images.length;
 
   popupImage.src = images[currentImage];
+  mainImage.src = images[currentImage];
+
+  updatePopupThumbnails();
+});
+
+popupThumbnails.forEach((thumb) => {
+  thumb.addEventListener("click", () => {
+    currentImage = images.indexOf(thumb.dataset.image);
+
+    popupImage.src = images[currentImage];
+    mainImage.src = images[currentImage];
+
+    updatePopupThumbnails();
+  });
 });
 
 closePopup.addEventListener("click", () => {
@@ -195,12 +254,12 @@ closePopup.addEventListener("click", () => {
   bodyOverlay.classList.remove("flex");
 });
 
-popupThumbnails.forEach((thumb) => {
-  thumb.addEventListener("click", () => {
-    popupThumbnails.forEach((item) => {
-      item.classList.remove("border-2", "border-orange-500", "opacity-50");
-    });
-    thumb.classList.add("border-2", "border-orange-500", "opacity-50");
-    popupImage.src = thumb.dataset.image;
-  });
+bodyOverlay.addEventListener("click", (e) => {
+  if (e.target === bodyOverlay) {
+    bodyOverlay.classList.add("hidden");
+    bodyOverlay.classList.remove("flex");
+  }
 });
+
+renderCart();
+toggleMenu(false);
