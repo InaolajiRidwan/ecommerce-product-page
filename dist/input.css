@@ -1,0 +1,24 @@
+@import url("https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght,YOPQ@100..900,300&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-Orange-primary: hsl(26, 100%, 55%);
+  --color-pale-orange-primary: hsl(25, 100%, 94%);
+  --color-Very-dark-blue-neutral: hsl(220, 13%, 13%);
+  --color-Dark-grayish-blue-neutral: hsl(219, 9%, 45%);
+  --color-Grayish-blue-neutral: hsl(220, 14%, 75%);
+  --color-Light-grayish-blue-neutral: hsl(223, 64%, 98%);
+  --color-White-neutral: hsl(0, 0%, 100%);
+  --color-Black-neutral-(with 75% opacity for lightbox background): hsl(
+    0,
+    0%,
+    0%
+  );
+
+  --font-kumbh: "Kumbh Sans", sans-serif;
+
+  --text-base: 16px;
+
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+}

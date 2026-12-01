@@ -1,13 +1,12 @@
 {
   "name": "ecommerce-product-page-main",
   "version": "1.0.0",
-  "description": "![Design preview for the E-commerce product page coding challenge](./design/desktop-preview.jpg)",
+  "description": "Frontend Mentor E-commerce Product Page",
   "license": "ISC",
   "author": "",
   "type": "commonjs",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "mkdir -p dist && cp -R src/. dist/ && cp -R images dist/images && npx @tailwindcss/cli -i ./src/input.css -o ./dist/output.css --minify"
   },
   "dependencies": {
     "@tailwindcss/cli": "^4.3.5",
